@@ -5,6 +5,7 @@ import type { AppViewState } from "./app-view-state.ts";
 import type { DevicePairingList } from "./controllers/devices.ts";
 import type { ExecApprovalRequest } from "./controllers/exec-approval.ts";
 import type { ExecApprovalsFile, ExecApprovalsSnapshot } from "./controllers/exec-approvals.ts";
+import type { AuthProfileEntry, ModelCatalogEntry, ModelsState } from "./controllers/models.ts";
 import type { SkillMessage } from "./controllers/skills.ts";
 import type { GatewayBrowserClient, GatewayHelloOk } from "./gateway.ts";
 import type { Tab } from "./navigation.ts";
@@ -297,6 +298,21 @@ export class OpenClawApp extends LitElement {
   @state() skillEdits: Record<string, string> = {};
   @state() skillsBusyKey: string | null = null;
   @state() skillMessages: Record<string, SkillMessage> = {};
+
+  @state() modelsLoading = false;
+  @state() modelsList: ModelCatalogEntry[] | null = null;
+  @state() modelsError: string | null = null;
+  @state() modelsConfigLoading = false;
+  @state() modelsConfig: ModelsState["modelsConfig"] = null;
+  @state() modelsConfigSnapshot: ModelsState["modelsConfigSnapshot"] = null;
+  @state() modelsSaving = false;
+  @state() modelsSaveMessage: ModelsState["modelsSaveMessage"] = null;
+  @state() providerKeys: Record<string, string | null> = {};
+  @state() authProfiles: AuthProfileEntry[] = [];
+  @state() authProfilesLoading = false;
+  @state() editingKeyProvider: string | null = null;
+  @state() testingModel: number | null = null;
+  @state() testResult: ModelsState["testResult"] = null;
 
   @state() debugLoading = false;
   @state() debugStatus: StatusSummary | null = null;

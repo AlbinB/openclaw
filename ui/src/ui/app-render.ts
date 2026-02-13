@@ -40,6 +40,19 @@ import {
   updateExecApprovalsFormValue,
 } from "./controllers/exec-approvals.ts";
 import { loadLogs } from "./controllers/logs.ts";
+import {
+  addModel,
+  changeModel,
+  changeProvider,
+  loadAuthProfiles,
+  loadModels,
+  loadModelsConfig,
+  moveModel,
+  removeKey,
+  removeModel,
+  replaceKey,
+  testModel,
+} from "./controllers/models.ts";
 import { loadNodes } from "./controllers/nodes.ts";
 import { loadPresence } from "./controllers/presence.ts";
 import { deleteSession, loadSessions, patchSession } from "./controllers/sessions.ts";
@@ -72,6 +85,7 @@ import { renderExecApprovalPrompt } from "./views/exec-approval.ts";
 import { renderGatewayUrlConfirmation } from "./views/gateway-url-confirmation.ts";
 import { renderInstances } from "./views/instances.ts";
 import { renderLogs } from "./views/logs.ts";
+import { renderModels } from "./views/models.ts";
 import { renderNodes } from "./views/nodes.ts";
 import { renderOverview } from "./views/overview.ts";
 import { renderSessions } from "./views/sessions.ts";
@@ -969,6 +983,41 @@ export function renderApp(state: AppViewState) {
                 onSaveKey: (key) => saveSkillApiKey(state, key),
                 onInstall: (skillKey, name, installId) =>
                   installSkill(state, skillKey, name, installId),
+              })
+            : nothing
+        }
+
+        ${
+          state.tab === "models"
+            ? renderModels({
+                loading: state.modelsLoading,
+                models: state.modelsList,
+                error: state.modelsError,
+                config: state.modelsConfig,
+                configLoading: state.modelsConfigLoading,
+                saving: state.modelsSaving,
+                saveMessage: state.modelsSaveMessage,
+                providerKeys: state.providerKeys,
+                authProfiles: state.authProfiles,
+                editingKeyProvider: state.editingKeyProvider,
+                testingModel: state.testingModel,
+                testResult: state.testResult,
+                onChangeProvider: (i, p) => changeProvider(state, i, p),
+                onChangeModel: (i, m) => changeModel(state, i, m),
+                onMoveModel: (i, d) => moveModel(state, i, d),
+                onRemoveModel: (i) => removeModel(state, i),
+                onAddModel: (p, m, k) => addModel(state, p, m, k),
+                onReplaceKey: (p, k) => replaceKey(state, p, k),
+                onRemoveKey: (p) => removeKey(state, p),
+                onStartEditKey: (p) => (state.editingKeyProvider = p),
+                onCancelEditKey: () => (state.editingKeyProvider = null),
+                onSaveKey: (p, k) => replaceKey(state, p, k),
+                onTestModel: (i) => testModel(state, i),
+                onRefresh: () => {
+                  void loadModels(state);
+                  void loadModelsConfig(state);
+                  void loadAuthProfiles(state);
+                },
               })
             : nothing
         }

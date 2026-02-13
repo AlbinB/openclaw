@@ -215,13 +215,16 @@ describe("redactConfigSnapshot", () => {
     expect(result.raw).toContain(REDACTED_SENTINEL);
   });
 
-  it("redacts sensitive fields even when the value is not a string", () => {
+  it("preserves non-string sensitive fields (booleans, numbers) without redacting", () => {
     const snapshot = makeSnapshot({
       gateway: { auth: { token: 1234 } },
+      channels: { slack: { userTokenReadOnly: true } },
     });
     const result = redactConfigSnapshot(snapshot);
-    const gw = result.config.gateway as Record<string, Record<string, string>>;
-    expect(gw.auth.token).toBe(REDACTED_SENTINEL);
+    const gw = result.config.gateway as Record<string, Record<string, unknown>>;
+    expect(gw.auth.token).toBe(1234);
+    const channels = result.config.channels as Record<string, Record<string, unknown>>;
+    expect(channels.slack.userTokenReadOnly).toBe(true);
   });
 });
 
